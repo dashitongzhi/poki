@@ -94,6 +94,7 @@ poki "Search esp32 in Chrome and summarize the top result"
 Gets faster with use: Poki Agent remembers past tasks and runs them faster on repeat.
 
 **Channels:** After configuring an authorized channel, start it with `poki imessage` or `poki telegram`. See [Poki Agent](agent/README.md) for setup.
+For iMessage on the same Apple Account, enable `selfChat` as described in the [gateway guide](docs/imessage-gateway.md) to ignore synchronized reply copies.
 
 **MCP clients:** Claude Code, Codex, and any client supporting `mcpServers` JSON.
 

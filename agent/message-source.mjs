@@ -3,8 +3,10 @@ import { ChannelCursor, channelURL } from './channel-state.mjs';
 import { ReplyLedger } from './reply-ledger.mjs';
 
 export class MessageSource {
-  constructor({ sender, chatGuid, stateDirectory }) {
+  constructor({ sender, chatGuid, stateDirectory, selfChat = false }) {
     if (typeof sender !== 'string' || !sender.trim() || sender.includes(';')) throw new Error('Configure exactly one iMessage sender.');
+    if (typeof selfChat !== 'boolean') throw new Error('selfChat must be a boolean.');
+    this.selfChat = selfChat;
     this.sender = sender.trim();
     this.chatGuid = chatGuid ?? `iMessage;-;${this.sender}`;
     if (![`iMessage;-;${this.sender}`, `any;-;${this.sender}`].includes(this.chatGuid)) {
@@ -22,10 +24,11 @@ export class MessageSource {
     const url = new URL(`/api/v1/${path}`, this.url);
     url.searchParams.set('password', this.password);
     let response;
+    const timeout = AbortSignal.timeout(path === 'message/text' ? 180000 : 20000);
     try {
       response = await fetch(url, { method: body ? 'POST' : 'GET', redirect: 'error',
         headers: { 'content-type': 'application/json' }, body: body ? JSON.stringify(body) : undefined,
-        signal: signal ? AbortSignal.any([signal, AbortSignal.timeout(20000)]) : AbortSignal.timeout(20000) });
+        signal: signal ? AbortSignal.any([signal, timeout]) : timeout });
     } catch {
       if (signal?.aborted) throw signal.reason;
       throw new Error('BlueBubbles request failed. Delivery may be uncertain; no automatic resend was attempted.');
@@ -72,7 +75,8 @@ export class MessageSource {
           throw new Error('BlueBubbles returned a message outside the configured sender scope.');
         }
         const text = typeof row.text === 'string' ? row.text : null;
-        const isReply = text !== null && text.trimStart().startsWith('🤖 Codex：');
+        const isReply = text !== null && (text.trimStart().startsWith('🤖 Codex：') ||
+          this.selfChat && text.trimStart().startsWith('🤖 Poki：'));
         messages.push({ id: row.originalROWID, text: isReply ? '' : text });
       }
       if (rows.length < 1000) break;
@@ -88,6 +92,7 @@ export class MessageSource {
   replyTo() { return this; }
 
   async send(text) {
+    if (this.selfChat) text = `🤖 Poki：\n${text}`;
     const id = await this.ledger.record(text);
     try {
       await this.request('message/text', { chatGuid: this.chatGuid, message: text, tempGuid: randomUUID(), method: 'apple-script' });

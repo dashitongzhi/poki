@@ -24,6 +24,13 @@ The command downloads the architecture-specific ZIP from the [official 1.9.12 re
 
 The configuration directory has mode `700`; its two JSON files have mode `600`. The installer does not print the password, start BlueBubbles, sign in, grant permissions, start a worker or send messages. Download and verification failures remove the temporary archive and leave no app or channel configuration. Installation failures remove only the new app and configuration created by that attempt. Existing app or configuration destinations cause an error and are left unchanged.
 
+When the phone and Mac use the same Apple Account, add `"selfChat": true` to
+`imessage.json`. Replies then start with `🤖 Poki：`, and synchronized copies
+of marked replies are ignored even when multiple copies arrive in separate
+polls or after a restart. Ordinary incoming tasks do not need this prefix.
+Send confirmation waits up to 180 seconds for BlueBubbles; reads retain their
+20-second limit. An uncertain send is never automatically retried.
+
 Choose unused destinations when testing or keeping an existing installation:
 
 ```sh

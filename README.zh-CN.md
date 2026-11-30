@@ -92,6 +92,7 @@ poki "Search esp32 in Chrome and summarize the top result"
 越用越快：Poki Agent 会记住跑过的任务，再次执行同款任务时速度更快。
 
 **消息渠道：** 配置获授权的渠道后，运行 `poki imessage` 或 `poki telegram`。详见[运行 Poki Agent](agent/README.md)。
+手机与 Mac 使用同一 Apple 账户时，按 [iMessage 网关指南](docs/imessage-gateway.md)启用 `selfChat`，避免同步回显被当成新任务。
 
 **MCP 客户端：** Claude Code、Codex，以及任何支持 `mcpServers` JSON 配置的客户端。
 
